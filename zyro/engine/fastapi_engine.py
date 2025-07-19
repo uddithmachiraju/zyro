@@ -16,15 +16,21 @@ def create_app(config_path: Path) -> FastAPI:
 
     env = get_active_environment(config)
 
-    # Mount static folder
-    app.mount("/static", StaticFiles(directory="zyro/static"), name="static")
+    # Dynamically get the path to zyro/static relative to this file
+    current_dir = Path(__file__).resolve().parent  # => zyro/engine/
+    static_dir = current_dir.parent / "static"     # => zyro/static
+
+    if not static_dir.exists():
+        raise RuntimeError(f"Static directory not found at: {static_dir}")
+
+    app.mount("/static", StaticFiles(directory=static_dir), name="static")
     
     # Mount the routes to the FastAPI application
     mount_routes(app, routes)
     
     uvicorn.run(
             app, 
-            host=config[env].get('host', '0.0.0.0'), 
-            port=config[env].get('port', 8000), 
-            reload=config[env].get('reload', False)
+            host=config[env]["fastapi"].get('host'), 
+            port=config[env]["fastapi"].get('port'), 
+            # reload=config[env]["fastapi"].get('reload', False)
         )

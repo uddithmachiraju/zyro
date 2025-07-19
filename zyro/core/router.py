@@ -4,15 +4,17 @@ from zyro.core.executor import handle_reponse
 from fastapi.responses import HTMLResponse
 from typing import Callable, Any, List, Dict, Union 
 import re 
+import importlib.resources as pkg_resources
+from zyro import static
 
-# Default page for Zyro API
 def zyro_info_page() -> HTMLResponse:
-    file_path = "zyro/static/intro.html" 
-    if not os.path.exists(file_path):
+    try:
+        # Reads intro.html as a binary stream
+        with pkg_resources.files(static).joinpath("intro.html").open("r", encoding="utf-8") as file:
+            content = file.read() 
+        return HTMLResponse(content=content, status_code=200)
+    except FileNotFoundError:
         return HTMLResponse(content="<h1>Zyro API is running</h1>", status_code=200)
-    with open(file_path, "r") as file:
-        content = file.read()
-    return HTMLResponse(content=content, status_code=200)
 
 # This module provides functionality to handle responses and mount routes in a FastAPI application.
 def generate_handler(response_def: Dict[str, Any]) -> Callable:

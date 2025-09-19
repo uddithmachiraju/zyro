@@ -5,30 +5,28 @@ from pydantic import BaseModel, Field, HttpUrl
 HTTPMethod = Literal['GET', 'POST', 'PUT', 'DELETE', 'PATCH']
 
 class ResponseSchema(BaseModel):
-    type: Literal["string", "json", "object", "array", "number", "boolean"] = "json"
-    example: Optional[Any] = None
+    model: Optional[str] = None 
 
 class RouteSchema(BaseModel):
-    path: str = Field(..., description="The path of the route, e.g., '/users/{user_id}'", min_length = 1)
+    path: str = Field(..., description="The path of the route, e.g., '/'", min_length = 1)
     method: HTTPMethod = "GET" 
-    response: ResponseSchema = Field(default_factory = ResponseSchema)
+    handler: str = Field(..., description="The python path to the handler function")
+    description: Optional[str] = None 
+    query_model: Optional[str] = None
+    response: Dict[int, ResponseSchema] = Field(default_factory=dict) 
 
-class MiddlewareSchema(BaseModel):
-    name: str = Field(..., description="The name of the middleware, e.g., 'auth', 'logging'", min_length = 1)
-    config: Dict[str, Any] = Field(default_factory = dict, description="Configuration options for the middleware")
-
-class AuthSchema(BaseModel):
-    enabled: bool = False
-    provider: Optional[Literal["jwt", "oauth2", "api_key"]] = None
-    config: Dict[str, Any] = Field(default_factory = dict, description="Configuration options for the authentication provider")
+class EndpointSchema(BaseModel):
+    group: Optional[str] = None 
+    version: Optional[str] = "v1" 
+    base_path: Optional[str] = "/"
+    routes: List[RouteSchema] = Field(default_factory=list) 
 
 class ServerSchema(BaseModel):
     host: str = "127.0.0.1"
     port: int = Field(8000, ge=1, le=65535, description = "Port number for the server")
     hot_reload: bool = False 
+    log_level: Optional[Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]] = "INFO" 
 
 class ZyroConfig(BaseModel):
-    routes: List[RouteSchema] = Field(default_factory = list, description = "List of API routes")
-    middlewares: List[MiddlewareSchema] = Field(default_factory = list, description = "List of middleware configurations")
-    auth: AuthSchema = Field(default_factory = AuthSchema, description = "Authentication configuration")
     server: ServerSchema = Field(default_factory = ServerSchema, description = "Server configuration")
+    endpoints: List[EndpointSchema] = Field(default_factory=list, description="Grouped API endpoints")

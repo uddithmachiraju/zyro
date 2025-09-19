@@ -8,11 +8,8 @@ from zyro.core.config.validator import validate_config
 from zyro.core.exceptions import ConfigLoadError, ConfigValidationError
 from zyro.utils.validation import ensure_yaml_exists
 
-def validate(
-    config: Path,
-    strict: bool = True,
-    output: str | None = None,
-) -> None:
+def validate(config: Path, strict: bool = True, output: str | None = None) -> None:
+    """Validates the config file.""" 
     try:
         ensure_yaml_exists(config)
         raw_cfg = load_config(config)
@@ -21,7 +18,7 @@ def validate(
         if output is not None and output.lower() == "json":
             typer.echo(json.dumps({"valid": True, "warnings": result.warnings}, indent=2))
         else:
-            typer.secho("Config is valid ✅", fg=typer.colors.GREEN, bold=True)
+            typer.secho("Config is valid", fg=typer.colors.GREEN, bold=True)
             if result.warnings:
                 typer.secho("Warnings:", fg=typer.colors.YELLOW, bold=True)
                 for w in result.warnings:
@@ -32,7 +29,7 @@ def validate(
         if output is not None and output.lower() == "json":
             typer.echo(json.dumps({"valid": False, "error": str(e), "details": getattr(e, "details", None)}, indent=2))
         else:
-            typer.secho("Config validation failed ❌", fg=typer.colors.RED, bold=True)
+            typer.secho("Config validation failed", fg=typer.colors.RED, bold=True)
             typer.echo(str(e))
             details = getattr(e, "details", None)
             if details:

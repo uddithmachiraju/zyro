@@ -11,6 +11,8 @@ class ValidatorResult:
 
 def validate_config(config_data: Dict[str, Any], strict: bool = True) -> ValidatorResult:
     warnings: List[str] = []
+    
+    # Validates through pydantic schema
     try:
         cfg = ZyroConfig(**config_data)
     except ValidationError as e:
@@ -18,17 +20,14 @@ def validate_config(config_data: Dict[str, Any], strict: bool = True) -> Validat
         raise ConfigValidationError("Schema validation failed", details) from e
     
     seen = set()
-    for route in cfg.routes:
-        key = (route.method.upper(), route.path)
-        if key in seen:
-            warnings.append(f"Duplicate route found: {route.method} {route.path}")
-        else:
-            seen.add(key)
-
-    if cfg.auth.enabled and not cfg.auth.provider:
-        msg = "Authentication is enabled but no provider is specified."
-        if strict:
-            raise ConfigValidationError(msg)
-        warnings.append(msg)
+    for ep in cfg.endpoints:
+        base_path = ep.base_path 
+        for route in ep.routes:
+            full_path = f"{base_path.rstrip("/")}{route.path}" 
+            key = (route.method.upper(), full_path)
+            if key in seen:
+                warnings.append(f"Duplicate route found: {route.method} {full_path}") 
+            else:
+                seen.add(key) 
     
     return ValidatorResult(warnings = warnings)

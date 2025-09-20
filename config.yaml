@@ -1,24 +1,18 @@
-environment: dev
 
-dev: 
-  fastapi:
-    host: "0.0.0.0"
-    port: 8000
-    reload: true
+server:
+  host: "0.0.0.0"
+  port: 8000
+  log_level: "INFO"
 
-  docker:
-    dockerfile: Dockerfile 
-
-  endpoints:
-    - path: "/api"
-      method: ["GET"]
-      response: 
-        type: raw
-        value: "Hello, World!" 
-    - path: "/health"
-      method: ["GET"]
-      response: 
-        type: json
-        value: 
-          status: "ok"
-          uptime: 12345      
+endpoints:
+  - group: "root"
+    version: "v1"
+    base_path: "api/v1/root"
+    routes: 
+      - path: "/"
+        method: "GET"
+        handler: "app.handlers.root"
+        description: "Nothing much"
+        response:
+          200:
+            model: "app.schemas.response" 

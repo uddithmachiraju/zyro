@@ -18,10 +18,10 @@ dependencies = [
 ]
 
 [project.scripts]
-zyro = "zyro.cli:main"
+zyro = "zyro.main:main"
 
 [tool.setuptools.packages.find]
-where = ["."]
+where = ["src"]
 include = ["zyro*"]
 
 [build-system]
